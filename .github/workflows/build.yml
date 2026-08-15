@@ -1,0 +1,49 @@
+# Builds ctrlDelay on every push and pull request, and attaches the finished
+# plugin to the run as a downloadable file.
+#
+# The point of this is that reviewing a change never requires building anything
+# by hand: open the pull request, go to the Checks tab, download "ctrlDelay-mac",
+# double-click Install.command, and the plugin is in Ableton.
+
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    name: macOS (Apple Silicon + Intel)
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCTRLDELAY_UNIVERSAL_BINARY=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Collect the plugin into one folder
+        run: |
+          ARTEFACTS="build/source/ctrlDelay_artefacts/Release"
+          mkdir -p package
+          cp -R "$ARTEFACTS/VST3/ctrlDelay.vst3"          package/
+          cp -R "$ARTEFACTS/AU/ctrlDelay.component"       package/
+          cp -R "$ARTEFACTS/Standalone/ctrlDelay.app"     package/
+          cp    .github/Install.command                   package/
+          chmod +x package/Install.command
+
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctrlDelay-mac
+          path: package/
+          if-no-files-found: error
