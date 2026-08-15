@@ -9,6 +9,8 @@ the echoes can swell instead of fade.
 
 **Status: Stage 1 — the interface only. It does not process audio yet.**
 
+![The ctrlDelay interface](docs/images/stage-1-interface.png)
+
 For what is being built and in what order, read **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ---
@@ -72,3 +74,15 @@ The rule: `model` is the only folder the other two depend on. The interface
 never calls the engine and the engine never calls the interface — they both
 read the same model. That is what lets either side be rewritten without
 touching the other.
+
+## Fonts
+
+Two typefaces are built into the plugin, so there is nothing to install.
+
+- **Atkinson Hyperlegible** for every word. It was designed by the Braille
+  Institute to make similar-looking letters tell themselves apart — capital I,
+  lowercase l and the digit 1 are all clearly different.
+- **JetBrains Mono** for every number, so a value does not shuffle sideways as
+  it changes.
+
+Both are under the SIL Open Font License. The licences are in `assets/`.

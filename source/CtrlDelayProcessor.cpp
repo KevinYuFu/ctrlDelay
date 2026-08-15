@@ -35,6 +35,13 @@ void CtrlDelayProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 {
     juce::ScopedNoDenormals noDenormals;
 
+    // The window shows the host's tempo, so pick it up while we are here. This
+    // is the only thing the audio thread does in Stage 1.
+    if (auto* playHead = getPlayHead())
+        if (const auto position = playHead->getPosition())
+            if (const auto beatsPerMinute = position->getBpm())
+                hostTempo.store (*beatsPerMinute, std::memory_order_relaxed);
+
     // Stage 1 is a user interface only, so audio passes through untouched.
     // Any output channels the host gave us beyond our inputs must still be
     // cleared, or they will contain whatever noise was in memory.

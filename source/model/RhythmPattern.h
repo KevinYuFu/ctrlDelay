@@ -21,8 +21,12 @@ enum class GridResolution
 /** How long one step lasts, measured in beats. One beat is a quarter note. */
 float getStepLengthInBeats (GridResolution) noexcept;
 
-/** A short label for the interface, such as "1/8". */
+/** A short label, such as "1/8". Used where space is tight. */
 const char* getResolutionLabel (GridResolution) noexcept;
+
+/** The same thing in whole words, such as "Eighth notes". Used everywhere the
+    space allows, because whole words are quicker to read than symbols. */
+const char* getResolutionWords (GridResolution) noexcept;
 
 /**
     The rhythm you draw on the grid: which steps play an echo, and how many

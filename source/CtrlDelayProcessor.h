@@ -1,9 +1,19 @@
 #pragma once
 
+#include <atomic>
+
 #include <juce_audio_processors/juce_audio_processors.h>
+
+#include "model/EchoPlan.h"
+#include "model/GlobalSettings.h"
 
 /**
     The audio side of ctrlDelay.
+
+    It owns the two pieces of state that outlive the window: the echo plan -
+    the rhythm and the shape curve the user drew - and the global settings.
+    Keeping them here rather than in the editor is what makes closing and
+    reopening the plugin window lossless.
 
     Stage 1 note: this currently passes audio straight through untouched. The
     delay engine arrives in Stage 2. Everything here is the plumbing the DAW
@@ -44,6 +54,22 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // --- what the user drew ------------------------------------------------
+    ctrl::EchoPlan&       getEchoPlan()       noexcept { return echoPlan; }
+    const ctrl::EchoPlan& getEchoPlan() const noexcept { return echoPlan; }
+
+    ctrl::GlobalSettings&       getSettings()       noexcept { return settings; }
+    const ctrl::GlobalSettings& getSettings() const noexcept { return settings; }
+
+    /** The host's tempo, as of the last block. Written by the audio thread and
+        read by the window, which is why it is an atomic rather than a double. */
+    double getHostTempo() const noexcept { return hostTempo.load (std::memory_order_relaxed); }
+
 private:
+    ctrl::EchoPlan       echoPlan;
+    ctrl::GlobalSettings settings;
+
+    std::atomic<double> hostTempo { 120.0 };
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CtrlDelayProcessor)
 };

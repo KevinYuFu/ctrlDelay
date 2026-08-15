@@ -84,19 +84,54 @@ you can load into Ableton. No stage depends on a later stage being finished.
 
 **Goal:** the window looks right and feels right. No audio processing at all.
 
-- The full window, drawn: header, rhythm grid, shape curve, global controls.
-- Steps toggle on and off when clicked.
-- Bars drag up and down.
-- Segments between bars bend.
-- Knobs and toggles hold their values.
-- Ships as a **Standalone app** as well as VST3 and AU, so the UI can be opened
-  by double-clicking, without launching Ableton.
+![The Stage 1 interface](images/stage-1-interface.png)
 
-**Explicitly not in this stage:** any sound, saving and loading, host
-automation, tempo sync.
+**What is in it**
 
-**Done when:** the window can be opened in Ableton Live 12, resized, and every
-control responds — and it looks like a plugin you would want to buy.
+- The whole window, drawn: header, the Echo Well, the readout line, the
+  controls.
+- Drag a bar to shape that step. Drag between two bars to bend the segment.
+- Click a cell in the row below to switch a step on or off. Drag sideways to
+  paint a run of them.
+- Hovering an **off** step shows a ghost of the bar that clicking would create,
+  at the height the curve already has there. That is how the plugin teaches its
+  own central rule without a word of explanation.
+- The line at the bottom always says what you are pointing at and what you can
+  do to it. It replaces every tooltip.
+- Step size, pattern length, and follow-host-tempo all work.
+- Ships as a **Standalone app** as well as VST3 and AU, so the interface can be
+  opened by double-clicking, without launching Ableton.
+
+**Three decisions worth knowing about**
+
+1. **The opening shape falls, sags, then swells back up.** A plain downward
+   line would look like every other delay ever made, and the one thing that
+   makes this plugin different would be invisible until somebody thought to try
+   it. The shape is the demo.
+2. **Violet, not orange.** Ableton's own chrome is heavily orange, and a warm
+   plugin dissolves into the host around it. Warm sand is then spent on one
+   thing only — the shape curve — so your eye finds it first every time. Pure
+   white is spent on one thing only too: the input marker at time zero.
+3. **The window reflows, it does not scale.** Resizing works everything out
+   again from one number rather than stretching the picture. Stretching with a
+   transform is the usual reason plugin interfaces go blurry, so it is done
+   nowhere in this project.
+
+**Explicitly not in this stage**
+
+| Left out | Where it lands |
+| --- | --- |
+| Any sound at all | Stage 2 |
+| Saving and loading with the project | Stage 6 |
+| Host automation of the controls | Stage 6 |
+| Preset browsing (the arrows are drawn but inert) | Stage 6 |
+| The nudge lane (reserved and labelled, but empty) | Stage 4 |
+| Keyboard control of the grid | Stage 3 |
+| Escape to cancel a drag | Stage 3 |
+| Hover and press animations | Stage 3 |
+
+**Done when:** the window opens in Ableton Live 12, resizes, and every control
+responds — and it looks like a plugin you would want to buy.
 
 ---
 
@@ -201,25 +236,62 @@ The shape of the repository, and the one rule each folder follows.
 ctrlDelay/
 ├── CMakeLists.txt          Project-wide build settings
 ├── cmake/                  Build helpers (the JUCE version is pinned here)
+├── assets/                 The two embedded fonts, and their licences
 ├── docs/                   This document
 ├── scripts/                One-command build and install
 ├── source/
-│   ├── CtrlDelayProcessor  Talks to the DAW. Owns no logic of its own.
-│   ├── CtrlDelayEditor     The window. Owns layout only, no drawing.
-│   ├── model/              Plain data: the rhythm pattern, the shape curve.
-│   │                       Knows nothing about audio or about drawing.
-│   ├── engine/             The delay engine. Knows nothing about drawing.
-│   └── ui/                 Everything you can see. Knows nothing about audio.
+│   ├── CtrlDelayProcessor  Talks to the DAW. Owns the state, owns no logic.
+│   ├── CtrlDelayEditor     The window. Owns layout and wiring, draws nothing.
+│   ├── model/              Plain data. Knows nothing about audio or drawing.
+│   ├── engine/             The delay engine (Stage 2). Never draws.
+│   └── ui/                 Everything you can see. Never touches audio.
 └── .github/workflows/      Builds every pull request automatically
 ```
 
 **The rule that keeps this clean:** `model/` is the only folder the other two
-are allowed to depend on. The UI never calls the engine, and the engine never
-calls the UI. They both read the same model.
+are allowed to depend on. The interface never calls the engine, and the engine
+never calls the interface. They both read the same model.
 
 That is what makes the stages replaceable. Stage 2's naive engine can be thrown
-away and rewritten in Stage 5 without a single line of UI code changing,
+away and rewritten in Stage 5 without a single line of interface code changing,
 because the engine's only contract is "read the model, produce audio".
+
+### What each file is for
+
+**`source/model/`** — plain data, no JUCE drawing, nothing that allocates.
+
+| File | What it is |
+| --- | --- |
+| `RhythmPattern` | Which steps play an echo, how many there are, how long a step is |
+| `ShapeCurve` | A height per step, and a bend per segment between them |
+| `EchoPlan` | Holds both, and keeps them the same length |
+| `GlobalSettings` | Repeats, mix, output, and whether we follow the host's tempo |
+
+**`source/ui/`** — everything you can see.
+
+| File | What it is |
+| --- | --- |
+| `Theme` | The name of every colour and every measurement. No values, just names |
+| `CtrlDelayLookAndFeel` | The only file with a colour value in it. Also draws the dials |
+| `PluginFonts` | Loads the two embedded typefaces, once |
+| `ColumnMap` | The one place that answers "where on screen is step N" |
+| `WellBands` | The one place that answers "where down the well is each band" |
+| `GridCanvas` | The still parts: the card, the grid lines, the ruler, the numbers |
+| `EchoBarField` | The bars and the curve. Owns the two shaping gestures |
+| `StepGateRow` | The row of on/off cells. The only place a step is switched |
+| `HoverGlassLayer` | The column tracker, the ghost preview, the value label |
+| `ReadoutBanner` | The line that says what you are pointing at, in words |
+| `HeaderBar` | Name, preset, step size, pattern length, host tempo |
+| `ControlTile` | One dial in a card. Built once, used three times |
+| `PatternActionTile` | Clear steps, and the Reset shape menu |
+| `SentencePainter` | Draws a line mixing words and numbers in two typefaces |
+| `HoverState` | The small value that says what the pointer is over |
+
+**Why hit targets can never overlap.** `EchoBarField` and `StepGateRow` are
+separate components occupying separate bands of the window. Everything in one
+can only ever mean "how loud", everything in the other can only ever mean "on
+or off". There is no mode to switch and no click that could plausibly mean
+either — the separation is structural, not a rule someone has to remember.
 
 ---
 

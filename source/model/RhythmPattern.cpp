@@ -29,6 +29,18 @@ const char* getResolutionLabel (GridResolution resolution) noexcept
     return "1/8";
 }
 
+const char* getResolutionWords (GridResolution resolution) noexcept
+{
+    switch (resolution)
+    {
+        case GridResolution::quarter:   return "Quarter notes";
+        case GridResolution::eighth:    return "Eighth notes";
+        case GridResolution::sixteenth: return "Sixteenth notes";
+    }
+
+    return "Eighth notes";
+}
+
 RhythmPattern::RhythmPattern()
 {
     resetToDefault();

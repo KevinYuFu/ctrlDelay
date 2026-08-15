@@ -70,6 +70,15 @@ public:
 
     // --- starting shapes --------------------------------------------------
 
+    /** The shape the plugin opens with: it falls away, sags to its quietest
+        around the middle, then swells back up before easing off.
+
+        This is deliberate rather than decorative. A plain downward line would
+        look like every other delay ever made, and the one thing that makes
+        this plugin different - that the curve can rise as well as fall - would
+        be invisible until somebody thought to try it. */
+    void resetToOpeningShape();
+
     /** A straight fall from full level down to silence. The classic delay. */
     void resetToFall();
 

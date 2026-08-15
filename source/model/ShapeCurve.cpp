@@ -38,22 +38,63 @@ namespace
 
         return std::pow (positionInSegment, power);
     }
+
+    /** The opening shape, as a height for any position across the curve.
+
+        Three parts: a quick fall that flattens out, a swell back up, and a
+        gentle ease off at the end. */
+    float openingShapeAt (float position) noexcept
+    {
+        constexpr float fallEndsAt  = 0.45f;   // where the fall bottoms out
+        constexpr float swellPeaksAt = 0.85f;  // where the rise tops out
+
+        constexpr float quietest = 0.30f;
+        constexpr float loudest  = 0.78f;
+        constexpr float ending   = 0.55f;
+
+        if (position <= fallEndsAt)
+        {
+            const float alongFall = position / fallEndsAt;
+            return 1.0f - (1.0f - quietest) * std::pow (alongFall, 0.55f);
+        }
+
+        if (position <= swellPeaksAt)
+        {
+            const float alongSwell = (position - fallEndsAt) / (swellPeaksAt - fallEndsAt);
+            return quietest + (loudest - quietest) * std::pow (alongSwell, 1.6f);
+        }
+
+        const float alongEnding = (position - swellPeaksAt) / (1.0f - swellPeaksAt);
+        return loudest + (ending - loudest) * alongEnding;
+    }
 } // namespace
 
 ShapeCurve::ShapeCurve()
 {
-    resetToFall();
+    resetToOpeningShape();
+}
+
+void ShapeCurve::resetToOpeningShape()
+{
+    bends.fill (0.0f);
+
+    for (int index = 0; index < pointCount; ++index)
+    {
+        const float position = (float) index / (float) (pointCount - 1);
+        heights[(size_t) index] = clampToUnitRange (openingShapeAt (position));
+    }
 }
 
 void ShapeCurve::setPointCount (int newCount)
 {
     const int wanted = std::clamp (newCount, 2, maximumPoints);
 
-    // Points we are adding start at full level, and their segments start
-    // straight, so growing the curve never introduces a shape you did not draw.
+    // A longer pattern carries on at the height the curve had already reached,
+    // rather than jumping back to full. Straight segments, so growing the
+    // curve never introduces a shape you did not draw.
     for (int index = pointCount; index < wanted; ++index)
     {
-        heights[(size_t) index] = 1.0f;
+        heights[(size_t) index] = index > 0 ? heights[(size_t) (index - 1)] : 1.0f;
 
         if (index > 0)
             bends[(size_t) (index - 1)] = 0.0f;
