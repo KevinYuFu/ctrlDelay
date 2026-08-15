@@ -33,11 +33,6 @@ ControlTile::ControlTile (juce::String tileName,
     addAndMakeVisible (dial);
 }
 
-ControlTile::~ControlTile()
-{
-    dial.setLookAndFeel (nullptr);
-}
-
 void ControlTile::setUiScale (float newScale)
 {
     uiScale = newScale;

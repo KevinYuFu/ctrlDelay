@@ -27,8 +27,6 @@ public:
                  double initialValue,
                  std::function<juce::String (double)> valueFormatter);
 
-    ~ControlTile() override;
-
     void setUiScale (float);
 
     double getValue() const { return dial.getValue(); }

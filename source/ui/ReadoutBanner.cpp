@@ -20,21 +20,26 @@ namespace
         const float fraction = beats - (float) whole;
 
         const juce::String fractionWords =
-              fraction < 0.01f ? juce::String()
-            : std::abs (fraction - 0.25f) < 0.01f ? " and a quarter"
-            : std::abs (fraction - 0.5f)  < 0.01f ? " and a half"
-            : std::abs (fraction - 0.75f) < 0.01f ? " and three quarters"
-            : " and " + juce::String (fraction, 2).substring (1);
+              fraction < 0.01f                    ? juce::String()
+            : std::abs (fraction - 0.25f) < 0.01f ? "a quarter"
+            : std::abs (fraction - 0.5f)  < 0.01f ? "a half"
+            : std::abs (fraction - 0.75f) < 0.01f ? "three quarters"
+                                                  : juce::String (fraction, 2).substring (1);
 
-        const juce::String number = whole == 0 ? juce::String ("half")
-                                               : juce::String (whole) + fractionWords;
+        // Less than one beat reads better as "half a beat" than as "0 and a half beats".
+        if (whole == 0)
+        {
+            if (fractionWords == "a half")
+                return "half a beat after the input";
 
-        if (whole == 0 && std::abs (fraction - 0.5f) < 0.01f)
-            return "half a beat after the input";
+            return fractionWords + " of a beat after the input";
+        }
 
-        const bool isSingular = whole == 1 && fractionWords.isEmpty();
+        if (fractionWords.isEmpty())
+            return juce::String (whole)
+                 + (whole == 1 ? " beat after the input" : " beats after the input");
 
-        return number + (isSingular ? " beat after the input" : " beats after the input");
+        return juce::String (whole) + " and " + fractionWords + " beats after the input";
     }
 
     juce::String describeLevel (float level)

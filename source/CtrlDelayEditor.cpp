@@ -172,10 +172,10 @@ void CtrlDelayEditor::handlePlanEdited()
 
 void CtrlDelayEditor::handleGridShapeChanged()
 {
-    // The columns themselves moved, so everything has to be worked out again,
-    // including the cached background.
+    // The columns themselves moved, so everything has to be worked out again -
+    // including the cached background, which resized() already refreshes.
     resized();
-    gridCanvas.refresh();
+    gateRow.refresh();
     header.repaint();
     readout.refresh();
 }

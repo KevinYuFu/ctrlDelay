@@ -28,6 +28,7 @@ namespace ColourIds
     {
         // --- surfaces ---
         windowGround = 0x2000100,  // the flat ground behind everything
+        headerTop,                 // top of the header's gradient
         wellTop,                   // top of the Echo Well's gradient
         wellBottom,                // bottom of it, and the colour of the curve's halo
         panelDeep,                 // the step row band - one shade darker than the well

@@ -28,6 +28,7 @@ CtrlDelayLookAndFeel::CtrlDelayLookAndFeel()
 
     // surfaces
     setColour (windowGround,   juce::Colour (0xff0c0e12));
+    setColour (headerTop,      juce::Colour (0xff141920));
     setColour (wellTop,        juce::Colour (0xff171c24));
     setColour (wellBottom,     juce::Colour (0xff101318));
     setColour (panelDeep,      juce::Colour (0xff12161c));

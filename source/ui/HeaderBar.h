@@ -42,7 +42,10 @@ public:
 private:
     enum class Target { none, stepSize, patternLength, followTempo, previousPreset, nextPreset };
 
-    float fromLeft (float designX) const;
+    /** A measurement from the design drawing, at the current window size. */
+    float scaled (float designValue) const;
+
+    /** An x position anchored to the right edge instead of the left. */
     float fromRight (float designX) const;
 
     juce::Rectangle<float> getBoundsFor (Target) const;

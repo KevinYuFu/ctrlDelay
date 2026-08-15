@@ -63,10 +63,6 @@ public:
     GridResolution getResolution() const noexcept { return resolution; }
     void setResolution (GridResolution newResolution) noexcept { resolution = newResolution; }
 
-    /** Where a step sits in musical time, measured in beats from the dry
-        signal. Step 0 sits at 0 beats, which is the dry signal itself. */
-    float getStepPositionInBeats (int stepIndex) const noexcept;
-
     // --- starting patterns ------------------------------------------------
 
     /** Everything off. */

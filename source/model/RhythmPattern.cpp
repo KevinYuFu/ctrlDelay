@@ -83,11 +83,6 @@ int RhythmPattern::countStepsThatAreOn() const noexcept
     return total;
 }
 
-float RhythmPattern::getStepPositionInBeats (int stepIndex) const noexcept
-{
-    return (float) stepIndex * getStepLengthInBeats (resolution);
-}
-
 void RhythmPattern::clear() noexcept
 {
     stepIsOn.fill (false);

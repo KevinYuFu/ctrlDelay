@@ -53,7 +53,7 @@ void HeaderBar::setHostTempo (double beatsPerMinute)
 // The header is laid out from both edges: the identity and the grid settings
 // hang off the left, the tempo settings hang off the right. A wider window
 // therefore opens up in the middle rather than stretching everything.
-float HeaderBar::fromLeft (float designX) const  { return designX * uiScale; }
+float HeaderBar::scaled (float designValue) const { return designValue * uiScale; }
 float HeaderBar::fromRight (float designX) const
 {
     return (float) getWidth() - ((float) metrics::designWidth - designX) * uiScale;
@@ -64,19 +64,19 @@ juce::Rectangle<float> HeaderBar::getBoundsFor (Target target) const
     switch (target)
     {
         case Target::stepSize:
-            return { fromLeft (164.0f), fromLeft (12.0f), fromLeft (132.0f), fromLeft (40.0f) };
+            return { scaled (164.0f), scaled (12.0f), scaled (132.0f), scaled (40.0f) };
 
         case Target::patternLength:
-            return { fromLeft (312.0f), fromLeft (12.0f), fromLeft (124.0f), fromLeft (40.0f) };
+            return { scaled (312.0f), scaled (12.0f), scaled (124.0f), scaled (40.0f) };
 
         case Target::previousPreset:
-            return { fromLeft (470.0f), fromLeft (18.0f), fromLeft (24.0f), fromLeft (24.0f) };
+            return { scaled (470.0f), scaled (18.0f), scaled (24.0f), scaled (24.0f) };
 
         case Target::nextPreset:
-            return { fromLeft (656.0f), fromLeft (18.0f), fromLeft (24.0f), fromLeft (24.0f) };
+            return { scaled (656.0f), scaled (18.0f), scaled (24.0f), scaled (24.0f) };
 
         case Target::followTempo:
-            return { fromRight (838.0f), fromLeft (32.0f), fromLeft (42.0f), fromLeft (22.0f) };
+            return { fromRight (838.0f), scaled (32.0f), scaled (42.0f), scaled (22.0f) };
 
         case Target::none:
         default:
@@ -183,8 +183,8 @@ void HeaderBar::paint (juce::Graphics& g)
 {
     const auto area = getLocalBounds().toFloat();
 
-    g.setGradientFill ({ juce::Colour (0xff141920).withAlpha (1.0f), 0.0f, area.getY(),
-                         findColour (ColourIds::windowGround),       0.0f, area.getBottom(),
+    g.setGradientFill ({ findColour (ColourIds::headerTop),    0.0f, area.getY(),
+                         findColour (ColourIds::windowGround), 0.0f, area.getBottom(),
                          false });
     g.fillRect (area);
 
@@ -197,8 +197,8 @@ void HeaderBar::paint (juce::Graphics& g)
     for (const float dividerX : { 148.0f, 456.0f })
     {
         g.setColour (findColour (ColourIds::hairlineBorder));
-        g.fillRect (juce::Rectangle<float> (std::round (fromLeft (dividerX)), fromLeft (16.0f),
-                                            1.0f, fromLeft (28.0f)));
+        g.fillRect (juce::Rectangle<float> (std::round (scaled (dividerX)), scaled (16.0f),
+                                            1.0f, scaled (28.0f)));
     }
 
     paintDropdown (g, Target::stepSize, "Step size",
@@ -214,8 +214,8 @@ void HeaderBar::paint (juce::Graphics& g)
 void HeaderBar::paintWordmark (juce::Graphics& g) const
 {
     const auto font = PluginFonts::get().wordBold (metrics::wordmarkSize * uiScale);
-    const int  x    = juce::roundToInt (fromLeft (20.0f));
-    const int  y    = juce::roundToInt (fromLeft (38.0f));
+    const int  x    = juce::roundToInt (scaled (20.0f));
+    const int  y    = juce::roundToInt (scaled (38.0f));
 
     g.setFont (font);
     g.setColour (findColour (ColourIds::textSecondary));
@@ -244,13 +244,13 @@ void HeaderBar::paintDropdown (juce::Graphics& g,
 
     g.setFont (PluginFonts::get().word (metrics::microLabelSize * uiScale));
     g.setColour (findColour (ColourIds::textDim));
-    g.drawSingleLineText (label, juce::roundToInt (textLeft), juce::roundToInt (fromLeft (26.0f)));
+    g.drawSingleLineText (label, juce::roundToInt (textLeft), juce::roundToInt (scaled (26.0f)));
 
     g.setFont (PluginFonts::get().word (metrics::controlValueSize * uiScale));
     g.setColour (findColour (ColourIds::textPrimary));
-    g.drawSingleLineText (value, juce::roundToInt (textLeft), juce::roundToInt (fromLeft (46.0f)));
+    g.drawSingleLineText (value, juce::roundToInt (textLeft), juce::roundToInt (scaled (46.0f)));
 
-    const auto chevron = makeDownChevron ({ bounds.getRight() - 8.0f * uiScale, fromLeft (42.0f) },
+    const auto chevron = makeDownChevron ({ bounds.getRight() - 8.0f * uiScale, scaled (42.0f) },
                                           7.0f * uiScale, 4.0f * uiScale);
 
     g.setColour (findColour (hovered == target ? ColourIds::textPrimary : ColourIds::textDim));
@@ -274,8 +274,8 @@ void HeaderBar::paintPresetNavigator (juce::Graphics& g) const
                                                      juce::PathStrokeType::rounded));
     }
 
-    const juce::Rectangle<float> plate { fromLeft (500.0f), fromLeft (17.0f),
-                                         fromLeft (150.0f), fromLeft (26.0f) };
+    const juce::Rectangle<float> plate { scaled (500.0f), scaled (17.0f),
+                                         scaled (150.0f), scaled (26.0f) };
 
     g.setColour (findColour (ColourIds::cardFill));
     g.fillRoundedRectangle (plate, 7.0f * uiScale);
@@ -304,7 +304,7 @@ void HeaderBar::paintTempoSection (juce::Graphics& g) const
     g.drawSingleLineText (tempoText,
                           juce::roundToInt (fromRight (880.0f)
                                             - juce::GlyphArrangement::getStringWidth (tempoFont, tempoText)),
-                          juce::roundToInt (fromLeft (24.0f)));
+                          juce::roundToInt (scaled (24.0f)));
 
     const auto labelFont = PluginFonts::get().word (metrics::controlValueSize * uiScale);
     const juce::String label { "Follow host tempo" };
@@ -314,7 +314,7 @@ void HeaderBar::paintTempoSection (juce::Graphics& g) const
     g.drawSingleLineText (label,
                           juce::roundToInt (fromRight (830.0f)
                                             - juce::GlyphArrangement::getStringWidth (labelFont, label)),
-                          juce::roundToInt (fromLeft (47.0f)));
+                          juce::roundToInt (scaled (47.0f)));
 
     // The switch.
     const auto  track       = getBoundsFor (Target::followTempo);
